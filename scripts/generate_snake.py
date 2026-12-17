@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""Generate contribution snake SVGs with month labels and a longer snake body.
+
+Light and dark versions are written to assets/snake-{light,dark}.svg and are
+updated by .github/workflows/snake.yml using the GitHub Actions token.
+
+Local usage:
+    GITHUB_TOKEN=... python scripts/generate_snake.py --username ziji-yx
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+API = "https://api.github.com/graphql"
+DURATION_MS = 28000
+SNAKE_LENGTH = 12
+LEAD_IN = 8
+LEAD_OUT = 8
+CELL = 16
+DOT = 12
+GRID_X = 16
+GRID_Y = 38
+GRID_H = 7 * CELL
+VIEW_H = 198
+FONT_STACK = "'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif"
+
+THEMES = {
+    "light": {
+        "snake": "#7C5CFF",
+        "c0": "#EEE9FF",
+        "c1": "#CFC7FF",
+        "c2": "#A695FF",
+        "c3": "#7C5CFF",
+        "c4": "#22D3EE",
+        "border": "#1B1F2314",
+        "label": "#5D5A76",
+        "legend": "#8B87A3",
+    },
+    "dark": {
+        "snake": "#F472B6",
+        "c0": "#151A35",
+        "c1": "#1F2A58",
+        "c2": "#3446A6",
+        "c3": "#6D5EFC",
+        "c4": "#22D3EE",
+        "border": "#FFFFFF14",
+        "label": "#9994B7",
+        "legend": "#7D7998",
+    },
+}
+
+
+def fetch_weeks(username: str, token: str) -> list[list[dict]]:
+    query = """
+    query ($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          contributionCalendar {
+            weeks {
+              contributionDays {
+                contributionCount
+                contributionLevel
+                weekday
+                date
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+    payload = json.dumps({"query": query, "variables": {"login": username}}).encode("utf-8")
+    headers = {
+        "Authorization": f"bearer {token}",
+        "Content-Type": "application/json",
+        "User-Agent": "ziji-yx-profile-snake",
+    }
+    last_error: Exception | None = None
+    for attempt in range(3):
+        request = urllib.request.Request(API, data=payload, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            if data.get("errors"):
+                raise RuntimeError(data["errors"][0].get("message", "GraphQL error"))
+            weeks = data["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
+            return [week["contributionDays"] for week in weeks]
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code in (403, 429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(2 * (attempt + 1))
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError) as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(2 * (attempt + 1))
+                continue
+            raise
+    raise RuntimeError(f"GitHub GraphQL request failed: {last_error}")
+
+
+def level_number(value: str) -> int:
+    return {
+        "FOURTH_QUARTILE": 4,
+        "THIRD_QUARTILE": 3,
+        "SECOND_QUARTILE": 2,
+        "FIRST_QUARTILE": 1,
+    }.get(value, 0)
+
+
+def fmt_num(value: float) -> str:
+    return f"{value:.2f}".rstrip("0").rstrip(".")
+
+
+def snake_sizes(length: int) -> list[float]:
+    if length <= 1:
+        return [14.0]
+    sizes = []
+    for i in range(length):
+        t = i / (length - 1)
+        sizes.append(round(14.0 - 5.8 * (t ** 0.85), 1))
+    return sizes
+
+
+def cell_center(col: int, row: int) -> tuple[int, int]:
+    return GRID_X + col * CELL + DOT // 2, GRID_Y + row * CELL + DOT // 2
+
+
+def build_svg(weeks: list[list[dict]], theme_name: str) -> str:
+    theme = THEMES[theme_name]
+    cols = len(weeks)
+    view_w = GRID_X + cols * CELL + GRID_X
+    right = view_w - GRID_X
+    grid: dict[tuple[int, int], dict] = {}
+    labels: list[tuple[int, int]] = []
+
+    for col, week in enumerate(weeks):
+        rowmap: dict[int, dict] = {}
+        for day in week:
+            weekday = int(day["weekday"])
+            rowmap[weekday] = day
+            if day["date"][8:10] == "01":
+                labels.append((col, int(day["date"][5:7])))
+        for row in range(7):
+            grid[(col, row)] = rowmap.get(row, {})
+
+    # The 53-week window almost always contains 12 month starts (the partial
+    # months at both ends do not add one). Keep the most recent 12 markers.
+    labels = labels[-12:]
+
+    order: list[tuple[int, int]] = []
+    for col in range(cols):
+        for row in (range(7) if col % 2 == 0 else range(6, -1, -1)):
+            order.append((col, row))
+
+    first_x, first_y = cell_center(0, 0)
+    path_points: list[tuple[int, int]] = []
+    for k in range(LEAD_IN, 0, -1):
+        path_points.append((first_x - k * CELL, first_y))
+    visit_step: dict[tuple[int, int], int] = {}
+    for col, row in order:
+        visit_step[(col, row)] = len(path_points)
+        path_points.append(cell_center(col, row))
+    last_x, last_y = cell_center(*order[-1])
+    for k in range(1, LEAD_OUT + 1):
+        path_points.append((last_x + k * CELL, last_y))
+
+    n_points = len(path_points)
+
+    def is_midpoint(a: tuple[int, int], b: tuple[int, int], c: tuple[int, int]) -> bool:
+        return (a[0] + c[0]) / 2 == b[0] and (a[1] + c[1]) / 2 == b[1]
+
+    keyframes: list[tuple[float, tuple[int, int]]] = []
+    for idx, point in enumerate(path_points):
+        if idx == 0 or idx == n_points - 1 or not is_midpoint(
+            path_points[idx - 1], point, path_points[idx + 1]
+        ):
+            keyframes.append((idx / (n_points - 1) * 100, point))
+
+    snake_css = []
+    for i, size in enumerate(snake_sizes(SNAKE_LENGTH)):
+        delay = i * DURATION_MS / (n_points - 1)
+        snake_css.append(
+            f'<rect class="s" x="{-size / 2:.2f}" y="{-size / 2:.2f}" '
+            f'width="{size}" height="{size}" rx="{size * 0.3:.2f}" '
+            f'ry="{size * 0.3:.2f}" style="animation-delay:{delay:.2f}ms"/>'
+        )
+
+    css = [
+        f":root{{--cs:{theme['snake']};--c0:{theme['c0']};--c1:{theme['c1']};"
+        f"--c2:{theme['c2']};--c3:{theme['c3']};--c4:{theme['c4']};"
+        f"--cb:{theme['border']};--cl:{theme['label']};--ct:{theme['legend']}}}",
+        f".c{{fill:var(--c0);stroke:var(--cb);stroke-width:1px;shape-rendering:geometricPrecision}}",
+        f".month{{font-family:{FONT_STACK};font-size:11.5px;fill:var(--cl);letter-spacing:.6px}}",
+        ".tick{stroke:var(--cl);stroke-opacity:.45;stroke-width:1}",
+        f".legend{{font-family:{FONT_STACK};font-size:10.5px;fill:var(--ct);letter-spacing:.8px}}",
+        ".sw{stroke:var(--cb);stroke-width:1px}",
+        f".s{{fill:var(--cs);shape-rendering:geometricPrecision;animation:snakeRun {DURATION_MS}ms linear infinite both}}",
+    ]
+    snake_frames = "".join(
+        f"{pct:.3f}%{{transform:translate({x}px,{y}px)}}" for pct, (x, y) in keyframes
+    )
+    css.append("@keyframes snakeRun{" + snake_frames + "}")
+
+    cell_elements = []
+    cell_anim_id = 0
+    for col in range(cols):
+        for row in range(7):
+            day = grid.get((col, row), {})
+            level = level_number(day.get("contributionLevel", "NONE"))
+            x = GRID_X + col * CELL
+            y = GRID_Y + row * CELL
+            if level > 0:
+                anim = f"k{cell_anim_id}"
+                cell_anim_id += 1
+                visit_pct = visit_step[(col, row)] / (n_points - 1) * 100
+                before = max(0.0, visit_pct - 0.05)
+                after = min(100.0, visit_pct + 0.05)
+                empty_selector = "0%" if before <= 0.01 else f"0%,{before:.2f}%"
+                final_selector = "100%" if after >= 99.99 else f"{after:.2f}%,100%"
+                css.append(
+                    f"@keyframes {anim}{{{empty_selector}{{fill:var(--c0)}}"
+                    f"{final_selector}{{fill:var(--c{level})}}}}"
+                )
+                css.append(
+                    f".c.{anim}{{fill:var(--c{level});animation:{anim} {DURATION_MS}ms linear infinite}}"
+                )
+                cell_elements.append(
+                    f'<rect class="c {anim}" x="{x}" y="{y}" width="{DOT}" height="{DOT}" rx="2" ry="2"/>'
+                )
+            else:
+                cell_elements.append(
+                    f'<rect class="c" x="{x}" y="{y}" width="{DOT}" height="{DOT}" rx="2" ry="2"/>'
+                )
+
+    label_elements = []
+    for col, month in labels:
+        center_x = GRID_X + col * CELL + DOT // 2
+        label_elements.append(
+            f'<line class="tick" x1="{center_x}" y1="22" x2="{center_x}" y2="28"/>'
+            f'<text class="month" x="{center_x}" y="17" text-anchor="middle" '
+            f'fill="{theme["label"]}">{month}月</text>'
+        )
+
+    legend_boxes = []
+    box_size = 9
+    box_gap = 4
+    boxes_w = 5 * box_size + 4 * box_gap
+    boxes_x = right - 16 - 11 - boxes_w
+    for i in range(5):
+        x = boxes_x + i * (box_size + box_gap)
+        legend_boxes.append(
+            f'<rect class="sw" x="{x}" y="171" width="{box_size}" height="{box_size}" '
+            f'rx="2" ry="2" fill="var(--c{i})"/>'
+        )
+    legend = (
+        f'<text class="legend" x="{GRID_X}" y="182" fill="{theme["legend"]}">贡献强度</text>'
+        f'<text class="legend" x="{boxes_x - 8}" y="182" text-anchor="end" '
+        f'fill="{theme["legend"]}">少</text>'
+        + "".join(legend_boxes)
+        + f'<text class="legend" x="{boxes_x + boxes_w + 8}" y="182" '
+        f'fill="{theme["legend"]}">多</text>'
+    )
+
+    return (
+        f'<svg viewBox="0 0 {view_w} {VIEW_H}" width="{view_w}" height="{VIEW_H}" '
+        'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GitHub 贡献热力图贪吃蛇动画">'
+        "<title>GitHub 贡献贪吃蛇</title>"
+        "<desc>最近 12 个月的 GitHub 贡献热力图，上方标注月份，蛇身由 12 节组成。</desc>"
+        "<style>" + "".join(css) + "</style>"
+        + "".join(label_elements)
+        + "".join(cell_elements)
+        + legend
+        + "".join(snake_css)
+        + "</svg>"
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Generate contribution snake SVGs")
+    parser.add_argument("--username", default=os.environ.get("GITHUB_USERNAME", "ziji-yx"))
+    parser.add_argument(
+        "--out-dir",
+        default=str(Path(__file__).resolve().parent.parent / "assets"),
+    )
+    args = parser.parse_args()
+
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not token:
+        print("Set GITHUB_TOKEN or GH_TOKEN first.", file=sys.stderr)
+        return 1
+
+    try:
+        weeks = fetch_weeks(args.username, token)
+    except Exception as exc:
+        print(f"Failed to fetch contributions: {exc}", file=sys.stderr)
+        return 1
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for theme_name in ("light", "dark"):
+        svg = build_svg(weeks, theme_name)
+        target = out_dir / f"snake-{theme_name}.svg"
+        temp = target.with_suffix(target.suffix + ".tmp")
+        temp.write_text(svg, encoding="utf-8")
+        temp.replace(target)
+        print(f"Wrote {target} ({len(svg)} bytes)")
+
+    print(f"weeks={len(weeks)}, cells={sum(len(w) for w in weeks)}, snake={SNAKE_LENGTH} segments, duration={DURATION_MS}ms")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

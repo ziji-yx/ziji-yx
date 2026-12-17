@@ -1,4 +1,4 @@
-name: Generate Contribution Snake
+name: Update Contribution Snake
 
 on:
   schedule:
@@ -7,6 +7,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "scripts/generate_snake.py"
       - ".github/workflows/snake.yml"
 
 permissions:
@@ -17,21 +18,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  generate-snake:
+  update-snake:
     runs-on: ubuntu-latest
     steps:
-      - name: Generate snake SVGs
-        uses: Platane/snk/svg-only@v3
-        with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/github-snake.svg?color_snake=%237C5CFF&color_dots=%23EEE9FF,%23CFC7FF,%23A695FF,%237C5CFF,%2322D3EE
-            dist/github-snake-dark.svg?color_snake=%23F472B6&color_dots=%23151A35,%231F2A58,%233446A6,%236D5EFC,%2322D3EE
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Publish to output branch
-        uses: crazy-max/ghaction-github-pages@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          target_branch: output
-          build_dir: dist
+          python-version: "3.12"
+
+      - name: Generate snake SVGs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+        run: python scripts/generate_snake.py --username "$GITHUB_USERNAME" --out-dir assets
+
+      - name: Commit updated snake SVGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- assets/snake-light.svg assets/snake-dark.svg; then
+            echo "Snake SVGs are already up to date."
+            exit 0
+          fi
+          git add assets/snake-light.svg assets/snake-dark.svg
+          git commit -m "chore: update contribution snake"
+          git push

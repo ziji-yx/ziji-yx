@@ -107,14 +107,14 @@
 <h1 align="center" id="contributions">贡献动态</h1>
 
 <p align="center">
-  <sub>最近 12 个月贡献热力图 · 从左到右由早到晚 · 每格一天 · 越亮贡献越多</sub>
+  <sub>最近 12 个月贡献热力图 · 上方按月标注 · 每格一天 · 越亮贡献越多</sub>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ziji-yx/ziji-yx/output/github-snake-dark.svg?v=4"/>
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ziji-yx/ziji-yx/output/github-snake.svg?v=4"/>
-    <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/output/github-snake.svg?v=4" alt="GitHub contribution snake" width="100%"/>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/snake-dark.svg?v=5"/>
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/snake-light.svg?v=5"/>
+    <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/snake-light.svg?v=5" alt="GitHub contribution snake" width="100%"/>
   </picture>
 </p>
 
