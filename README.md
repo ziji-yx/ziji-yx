@@ -107,7 +107,7 @@
 <h1 align="center" id="contributions">贡献动态</h1>
 
 <p align="center">
-  <sub>最近 12 个月的贡献热力图 · 每个方块代表一天 · 颜色越亮代表贡献越多</sub>
+  <sub>最近 12 个月贡献热力图 · 从左到右由早到晚 · 每格一天 · 越亮贡献越多</sub>
 </p>
 
 <p align="center">
