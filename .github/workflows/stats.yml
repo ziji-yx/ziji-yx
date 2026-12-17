@@ -33,16 +33,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
-        run: python scripts/generate_stats.py --output assets/stats.svg
+        run: python scripts/generate_stats.py --out-dir assets
 
       - name: Commit updated stats
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- assets/stats.svg; then
+          if git diff --quiet -- assets/stats-light.svg assets/stats-dark.svg; then
             echo "Stats are already up to date."
             exit 0
           fi
-          git add assets/stats.svg
+          git add assets/stats-light.svg assets/stats-dark.svg
           git commit -m "chore: update GitHub stats"
           git push

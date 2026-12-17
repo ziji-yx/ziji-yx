@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Generate assets/stats.svg from the public GitHub API.
+"""Generate theme-aware GitHub stats cards for the ziji-yx profile README.
 
 Used by .github/workflows/stats.yml (daily) and can be run locally:
 
     GITHUB_TOKEN=... python scripts/generate_stats.py --username ziji-yx
+
+Outputs stats-light.svg and stats-dark.svg next to this repository's assets/.
 """
 from __future__ import annotations
 
@@ -19,28 +21,45 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 API = "https://api.github.com"
-FONT = "'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif"
+
+SERIF = "'Source Serif 4', 'Noto Serif', Georgia, 'Times New Roman', serif"
+SANS = "'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif"
 MONO = "'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
 
-LANG_COLORS = {
-    "Python": "#5BA7E8",
-    "JavaScript": "#F7DF1E",
-    "Rust": "#E5A17B",
-    "C": "#A8B3C7",
-    "CSS": "#A78BFA",
-    "HTML": "#F97316",
-    "Dockerfile": "#38BDF8",
-    "PowerShell": "#60A5FA",
-    "Shell": "#4ADE80",
-    "Makefile": "#86EFAC",
-    "Batchfile": "#BEF264",
-    "TypeScript": "#3178C6",
-    "Vue": "#41B883",
-    "Go": "#00ADD8",
-    "Java": "#F89820",
-    "C++": "#F34B7D",
+THEMES = {
+    "light": {
+        "bg": "#F5F1E8",
+        "ink": "#211F1B",
+        "soft": "#5C574E",
+        "muted": "#81796D",
+        "rule": "#D8D0C1",
+        "border": "#D8D0C1",
+        "accent": "#B24A2C",
+        "languages": {
+            "Python": "#607F91",
+            "JavaScript": "#B28A45",
+            "Rust": "#A96345",
+            "C": "#7F8378",
+            "Other": "#B8AD9A",
+        },
+    },
+    "dark": {
+        "bg": "#1A1814",
+        "ink": "#F0EBE0",
+        "soft": "#B9B1A2",
+        "muted": "#8A8274",
+        "rule": "#38332B",
+        "border": "#38332B",
+        "accent": "#D47A56",
+        "languages": {
+            "Python": "#8FB0C2",
+            "JavaScript": "#D2AF6C",
+            "Rust": "#C98765",
+            "C": "#A7AA9D",
+            "Other": "#7C7467",
+        },
+    },
 }
-OTHER_COLOR = "#7C5CFF"
 
 
 def api_get(url: str, token: str | None) -> object:
@@ -121,139 +140,99 @@ def build_svg(
     slices: list[tuple[str, int, float]],
     total_languages: int,
     date_label: str,
+    theme: str,
 ) -> str:
+    p = THEMES[theme]
     public_repos = int(profile.get("public_repos") or 0)
     followers = int(profile.get("followers") or 0)
     total_stars = sum(int(repo.get("stargazers_count") or 0) for repo in original_repos)
 
     stats = [
-        ("公开仓库", "REPOSITORIES", public_repos),
-        ("原创项目", "ORIGINAL PROJECTS", len(original_repos)),
-        ("累计 Star", "TOTAL STARS", total_stars),
-        ("关注者", "FOLLOWERS", followers),
+        ("公开仓库", public_repos),
+        ("原创项目", len(original_repos)),
+        ("累计 Star", total_stars),
+        ("关注者", followers),
     ]
+    columns = [44, 264, 484, 704]
 
-    tiles = []
-    for i, (label_cn, label_en, value) in enumerate(stats):
-        col = i % 2
-        row = i // 2
-        x = 44 + col * 252
-        y = 132 + row * 100
-        tiles.append(f'''
-  <g>
-    <rect x="{x}" y="{y}" width="236" height="84" rx="18" fill="#101636" stroke="#FFFFFF" stroke-opacity=".07"/>
-    <text x="{x + 18}" y="{y + 27}" font-family="{FONT}" font-size="12.5" letter-spacing="1" fill="#8A95BC">{escape(label_cn)} <tspan font-family="{MONO}" font-size="10" letter-spacing="1.3" fill="#5F6B90">/ {escape(label_en)}</tspan></text>
-    <text x="{x + 18}" y="{y + 67}" font-family="{FONT}" font-size="32" font-weight="800" fill="#F2F6FF">{value:,}</text>
-    <text x="{x + 218}" y="{y + 44}" text-anchor="end" font-family="{FONT}" font-size="34" font-weight="800" fill="#8B9BFF" opacity=".08">{i + 1:02d}</text>
-  </g>''')
-    tiles_svg = "".join(tiles)
-
-    radius = 60
-    circumference = 2 * 3.141592653589793 * radius
-    cx, cy = 688, 242
-    segments = []
-    offset = 0.0
-    for name, size, fraction in slices:
-        color = LANG_COLORS.get(name, OTHER_COLOR)
-        seg_len = max(fraction * circumference - 3.0, 0.5)
-        gap_len = max(circumference - seg_len, 0.0)
-        dash_offset = -offset * circumference
-        segments.append(
-            f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{color}" stroke-width="22" '
-            f'stroke-linecap="butt" stroke-dasharray="0 {circumference:.2f}" stroke-dashoffset="{dash_offset:.2f}" '
-            f'transform="rotate(-90 {cx} {cy})">'
-            f'<animate attributeName="stroke-dasharray" from="0 {circumference:.2f}" '
-            f'to="{seg_len:.2f} {gap_len:.2f}" dur="1.1s" fill="freeze"/></circle>'
+    metrics = []
+    for i, ((label, value), x) in enumerate(zip(stats, columns)):
+        if i:
+            metrics.append(
+                f'<line x1="{x - 20}" y1="86" x2="{x - 20}" y2="158" stroke="{p["rule"]}" stroke-width="1"/>'
+            )
+        metrics.append(
+            f'<text x="{x}" y="103" font-family="{SANS}" font-size="14.5" fill="{p["soft"]}">{escape(label)}</text>'
+            f'<text x="{x}" y="151" font-family="{SERIF}" font-size="42" font-weight="700" fill="{p["ink"]}">{value:,}</text>'
         )
-        offset += fraction
-    segments_svg = "\n    ".join(segments)
+    metrics_svg = "\n    ".join(metrics)
+
+    # Stacked language bar (top 4 + Other), animated on load.
+    bar_x, bar_y, bar_w, bar_h = 44, 218, 872, 12
+    segments = []
+    cursor = 0.0
+    for name, _size, fraction in slices:
+        color = p["languages"].get(name, p["languages"]["Other"])
+        width = max(fraction * bar_w, 1.0)
+        segments.append(
+            f'<rect x="{bar_x + cursor:.2f}" y="{bar_y}" width="{width:.2f}" height="{bar_h}" fill="{color}"/>'
+        )
+        cursor += width
+    segments_svg = "\n      ".join(segments)
 
     legend = []
-    for i, (name, size, fraction) in enumerate(slices):
-        color = LANG_COLORS.get(name, OTHER_COLOR)
-        y = 180 + i * 27
+    slot = bar_w / max(len(slices), 1)
+    for i, (name, _size, fraction) in enumerate(slices):
+        color = p["languages"].get(name, p["languages"]["Other"])
+        x = bar_x + i * slot
         legend.append(
-            f'<circle cx="798" cy="{y - 4}" r="4" fill="{color}"/>'
-            f'<text x="812" y="{y}" font-family="{FONT}" font-size="14" fill="#DCE5FF">{escape(name)}</text>'
-            f'<text x="1128" y="{y}" text-anchor="end" font-family="{MONO}" font-size="12" fill="#AEB9DB">{fraction * 100:.1f}%</text>'
+            f'<circle cx="{x:.2f}" cy="256" r="4.5" fill="{color}"/>'
+            f'<text x="{x + 13:.2f}" y="261" font-family="{SANS}" font-size="14" fill="{p["ink"]}">{escape(name)}</text>'
+            f'<text x="{x + slot - 12:.2f}" y="261" text-anchor="end" font-family="{MONO}" font-size="13" fill="{p["muted"]}">{fraction * 100:.1f}%</text>'
         )
     legend_svg = "\n    ".join(legend)
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="GitHub 数据：仓库、Star、关注者与语言分布">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="960" height="288" viewBox="0 0 960 288" role="img" aria-label="GitHub 数据：公开仓库、原创项目、Star、关注者和主要语言">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#070A18"/>
-      <stop offset="1" stop-color="#0C0A24"/>
-    </linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7C5CFF" stop-opacity=".75"/>
-      <stop offset=".5" stop-color="#22D3EE" stop-opacity=".3"/>
-      <stop offset="1" stop-color="#F472B6" stop-opacity=".45"/>
-    </linearGradient>
-    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#22D3EE" stop-opacity="0"/>
-      <stop offset=".5" stop-color="#7DD3FC" stop-opacity=".9"/>
-      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#7C5CFF" stop-opacity=".35"/>
-      <stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="round"><rect width="1200" height="360" rx="28"/></clipPath>
-    <filter id="blur50" x="-40%" y="-60%" width="180%" height="220%">
-      <feGaussianBlur stdDeviation="50"/>
-    </filter>
+    <clipPath id="barClip">
+      <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="6">
+        <animate attributeName="width" from="0" to="{bar_w}" dur="0.95s" fill="freeze"/>
+      </rect>
+    </clipPath>
   </defs>
 
-  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
-  <g clip-path="url(#round)">
-    <g filter="url(#blur50)">
-      <circle cx="130" cy="20" r="200" fill="url(#glow)"/>
-      <circle cx="1090" cy="330" r="220" fill="#22D3EE" opacity=".10"/>
-    </g>
-    <rect x="-180" y="0" width="180" height="2" fill="url(#beam)">
-      <animate attributeName="x" values="-180; 1300; 1300" keyTimes="0; 0.6; 1" dur="7s" repeatCount="indefinite"/>
-    </rect>
+  <rect x=".5" y=".5" width="959" height="287" rx="18" fill="{p['bg']}" stroke="{p['border']}"/>
 
-    <text x="44" y="50" font-family="{MONO}" font-size="11" letter-spacing="2.4" fill="#7C88B0">OPEN SOURCE METRICS</text>
-    <text x="44" y="86" font-family="{FONT}" font-size="27" font-weight="700" fill="#F2F6FF">开源足迹</text>
-    <text x="166" y="86" font-family="{FONT}" font-size="13" fill="#7C88B0">/ 自动同步 · 更新于 {date_label}</text>
+  <rect x="44" y="40" width="7" height="7" fill="{p['accent']}"/>
+  <text x="61" y="49" font-family="{SANS}" font-size="13.5" letter-spacing="1.5" fill="{p['muted']}">GitHub 数据</text>
+  <text x="916" y="49" text-anchor="end" font-family="{MONO}" font-size="13" fill="{p['muted']}">更新于 {escape(date_label)}</text>
+  <line x1="44" y1="68" x2="916" y2="68" stroke="{p['rule']}" stroke-width="1"/>
 
-    <g>
-      <rect x="926" y="38" width="230" height="32" rx="16" fill="#0C1026" fill-opacity=".7" stroke="#FFFFFF" stroke-opacity=".12"/>
-      <circle cx="948" cy="54" r="4" fill="#34D399"/>
-      <circle cx="948" cy="54" r="4" fill="none" stroke="#34D399" opacity=".6">
-        <animate attributeName="r" values="4; 9" dur="2.2s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" values=".6; 0" dur="2.2s" repeatCount="indefinite"/>
-      </circle>
-      <text x="962" y="58" font-family="{MONO}" font-size="10.5" letter-spacing="1.8" fill="#C7D2FE">LIVE · AUTO-UPDATED</text>
-    </g>
+  <g>
+    {metrics_svg}
+  </g>
+  <line x1="44" y1="176" x2="916" y2="176" stroke="{p['rule']}" stroke-width="1"/>
 
-    <line x1="44" y1="108" x2="1156" y2="108" stroke="#FFFFFF" stroke-opacity=".08"/>
+  <text x="44" y="207" font-family="{SANS}" font-size="14.5" fill="{p['soft']}">主要语言</text>
+  <text x="916" y="207" text-anchor="end" font-family="{MONO}" font-size="13" fill="{p['muted']}">共 {total_languages} 种</text>
 
-    {tiles_svg}
+  <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="6" fill="{p['rule']}" opacity=".45"/>
+  <g clip-path="url(#barClip)">
+      {segments_svg}
+  </g>
 
-    <rect x="566" y="132" width="590" height="184" rx="20" fill="#0E1329" stroke="#FFFFFF" stroke-opacity=".07"/>
-    <text x="590" y="158" font-family="{MONO}" font-size="11" letter-spacing="2.2" fill="#7C88B0">TOP LANGUAGES</text>
-
-    <circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="#1B2447" stroke-width="22"/>
-    {segments_svg}
-    <text x="{cx}" y="{cy + 1}" text-anchor="middle" font-family="{FONT}" font-size="30" font-weight="800" fill="#F2F6FF">{total_languages}</text>
-    <text x="{cx}" y="{cy + 22}" text-anchor="middle" font-family="{MONO}" font-size="9" letter-spacing="2" fill="#7C88B0">LANGUAGES</text>
-
+  <g>
     {legend_svg}
-
-    <rect x="1" y="1" width="1198" height="358" rx="27" fill="none" stroke="url(#edge)" stroke-width="2" opacity=".8"/>
   </g>
 </svg>'''
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate GitHub profile stats SVG")
+    parser = argparse.ArgumentParser(description="Generate GitHub profile stats SVGs")
     parser.add_argument("--username", default=os.environ.get("GITHUB_USERNAME", "ziji-yx"))
     parser.add_argument(
-        "--output",
-        default=str(Path(__file__).resolve().parent.parent / "assets" / "stats.svg"),
+        "--out-dir",
+        default=str(Path(__file__).resolve().parent.parent / "assets"),
     )
     args = parser.parse_args()
 
@@ -267,19 +246,24 @@ def main() -> int:
         repos = fetch_repositories(username, token)
         languages = collect_languages(repos, token)
         slices = language_slices(languages)
-    except Exception as exc:  # keep the previous SVG intact on failure
+    except Exception as exc:  # keep the previous SVGs intact on failure
         print(f"Failed to generate stats: {exc}", file=sys.stderr)
         return 1
 
     date_label = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
-    svg = build_svg(profile, repos, slices, len(languages), date_label)
-
-    output = Path(args.output)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    temp = output.with_suffix(output.suffix + ".tmp")
-    temp.write_text(svg.strip() + "\n", encoding="utf-8")
-    temp.replace(output)
-    print(f"Wrote {output} (repos={len(repos)}, stars={sum(int(r.get('stargazers_count') or 0) for r in repos)}, languages={len(languages)})")
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for theme in ("light", "dark"):
+        svg = build_svg(profile, repos, slices, len(languages), date_label, theme)
+        output = out_dir / f"stats-{theme}.svg"
+        temp = output.with_suffix(output.suffix + ".tmp")
+        temp.write_text(svg.strip() + "\n", encoding="utf-8")
+        temp.replace(output)
+        print(f"Wrote {output}")
+    print(
+        f"repos={len(repos)}, stars={sum(int(r.get('stargazers_count') or 0) for r in repos)}, "
+        f"languages={len(languages)}, date={date_label}"
+    )
     return 0
 
 
