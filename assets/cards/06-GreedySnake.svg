@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="162" viewBox="0 0 440 162" role="img" aria-label="GreedySnake">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B0F22"/>
+      <stop offset="1" stop-color="#111936"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A8B3C7" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#7C5CFF" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#7DD3FC" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#A8B3C7" stop-opacity=".20"/>
+      <stop offset="1" stop-color="#A8B3C7" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="card"><rect width="440" height="162" rx="22"/></clipPath>
+  </defs>
+
+  <rect width="440" height="162" rx="22" fill="url(#bg)"/>
+  <g clip-path="url(#card)">
+    <circle cx="370" cy="8" r="130" fill="url(#glow)"/>
+    <text x="418" y="78" text-anchor="end" font-family="'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" fill="#8B9BFF" opacity=".07">06</text>
+    <rect x="-170" y="0" width="170" height="2" fill="url(#beam)">
+      <animate attributeName="x" values="-170; 470; 470" keyTimes="0; 0.62; 1" dur="6s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <rect x=".75" y=".75" width="438.5" height="160.5" rx="21.5" fill="none" stroke="url(#edge)" stroke-width="1.5"/>
+
+  <text x="26" y="32" font-family="'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5" letter-spacing="2.2" fill="#7C88B0">PROJECT 06</text>
+
+  <g>
+    <rect x="362.2" y="16" width="51.8" height="24" rx="12" fill="#A8B3C7" fill-opacity=".10" stroke="#A8B3C7" stroke-opacity=".35"/>
+    <circle cx="377.2" cy="28" r="3.4" fill="#A8B3C7"/>
+    <text x="388.2" y="32" font-family="'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5" letter-spacing="1.2" fill="#DCE5FF">C</text>
+  </g>
+
+  <text x="26" y="78" font-family="'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#F2F6FF">GreedySnake</text>
+  <text x="26" y="108" font-family="'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#9AA7CC">Windows 控制台贪吃蛇小游戏</text>
+  <text x="26" y="130" font-family="'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#8592B8">五档难度 · 动态陷阱 · 排行榜 · 自动测试</text>
+  <text x="26" y="150" font-family="'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5" fill="#5F6B90">github.com/ziji-yx/GreedySnake</text>
+
+  <g>
+    <text x="396" y="150" font-family="'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#A8B3C7">→</text>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 6 0; 0 0" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+</svg>
