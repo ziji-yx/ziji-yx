@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import sys
 import time
 import urllib.error
@@ -137,6 +138,68 @@ def cell_center(col: int, row: int) -> tuple[int, int]:
     return GRID_X + col * CELL + DOT // 2, GRID_Y + row * CELL + DOT // 2
 
 
+def serpentine_order(cols: int, rows: int) -> list[tuple[int, int]]:
+    order: list[tuple[int, int]] = []
+    for col in range(cols):
+        rows_iter = range(rows) if col % 2 == 0 else range(rows - 1, -1, -1)
+        for row in rows_iter:
+            order.append((col, row))
+    return order
+
+
+def random_hamiltonian_order(
+    cols: int, rows: int, seed: str
+) -> list[tuple[int, int]]:
+    """Build a randomized Hamiltonian path through the contribution grid.
+
+    The path is generated with random backbite moves starting from the regular
+    serpentine path.  A deterministic seed (derived from the calendar data in
+    build_svg) keeps the generated SVG stable between upstream workflow runs.
+    """
+    order = serpentine_order(cols, rows)
+    rng = random.Random(seed)
+    neighbors = {
+        cell: {
+            (col + dc, row + dr)
+            for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1))
+            for col, row in (cell,)
+            if 0 <= col + dc < cols and 0 <= row + dr < rows
+        }
+        for cell in order
+    }
+
+    def backbite(path: list[tuple[int, int]]) -> list[tuple[int, int]]:
+        end = path[-1]
+        candidates = [
+            index
+            for index in range(len(path) - 2)
+            if path[index] in neighbors[end]
+        ]
+        if not candidates:
+            return path
+        index = rng.choice(candidates)
+        return path[: index + 1] + [end] + path[index + 1 : -1][::-1]
+
+    for _ in range(max(20000, len(order) * 80)):
+        if rng.random() < 0.5:
+            order.reverse()
+        order = backbite(order)
+
+    # Keep an endpoint on the left edge so the snake can enter from outside
+    # the grid.  Usually this takes only a few extra moves.
+    for _ in range(120000):
+        if order[0][0] == 0:
+            return order
+        if order[-1][0] == 0:
+            order.reverse()
+            return order
+        if rng.random() < 0.5:
+            order.reverse()
+        order = backbite(order)
+
+    return serpentine_order(cols, rows)
+
+
 def build_svg(weeks: list[list[dict]], theme_name: str) -> str:
     theme = THEMES[theme_name]
     cols = len(weeks)
@@ -171,12 +234,14 @@ def build_svg(weeks: list[list[dict]], theme_name: str) -> str:
     # segment can never pop in or out while still visible inside the grid.
     lead_out = max(LEAD_OUT, snake_length)
 
-    order: list[tuple[int, int]] = []
-    for col in range(cols):
-        for row in (range(7) if col % 2 == 0 else range(6, -1, -1)):
-            order.append((col, row))
+    seed = ";".join(
+        f"{day.get('date', '')}:{day.get('contributionLevel', 'NONE')}"
+        for week in weeks
+        for day in week
+    )
+    order = random_hamiltonian_order(cols, 7, seed)
 
-    first_x, first_y = cell_center(0, 0)
+    first_x, first_y = cell_center(*order[0])
     path_points: list[tuple[int, int]] = []
     for k in range(LEAD_IN, 0, -1):
         path_points.append((first_x - k * CELL, first_y))
@@ -184,9 +249,12 @@ def build_svg(weeks: list[list[dict]], theme_name: str) -> str:
     for col, row in order:
         visit_step[(col, row)] = len(path_points)
         path_points.append(cell_center(col, row))
-    last_x, last_y = cell_center(*order[-1])
+    exit_row = order[-1][1]
+    for col in range(order[-1][0] + 1, cols):
+        path_points.append(cell_center(col, exit_row))
+    exit_x, exit_y = cell_center(cols - 1, exit_row)
     for k in range(1, lead_out + 1):
-        path_points.append((last_x + k * CELL, last_y))
+        path_points.append((exit_x + k * CELL, exit_y))
 
     n_points = len(path_points)
     food_steps = sorted(visit_step[cell] for cell in food_cells)
