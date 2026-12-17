@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="244" viewBox="0 0 1200 244" role="img" aria-label="技能与工具：语言、工具与框架、关注方向">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070A18"/>
+      <stop offset="1" stop-color="#0C0A24"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7C5CFF" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="round"><rect width="1200" height="244" rx="26"/></clipPath>
+  </defs>
+  <rect width="1200" height="244" rx="26" fill="url(#bg)"/>
+  <g clip-path="url(#round)">
+    <circle cx="1060" cy="12" r="240" fill="url(#glow)"/>
+
+    <g>
+      <rect x="24" y="12" width="1152" height="66" rx="18" fill="#0D1226" fill-opacity=".80" stroke="#FFFFFF" stroke-opacity=".08"/>
+      <rect x="24" y="24" width="4" height="42" rx="2" fill="#22D3EE"/>
+      <text x="52" y="44" font-family="'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="700" fill="#22D3EE">语言</text>
+      <text x="52" y="63" font-family="'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5" letter-spacing="1.6" fill="#6F7A9D">LANGUAGES</text>
+      <line x1="224" y1="26" x2="224" y2="64" stroke="#FFFFFF" stroke-opacity=".08"/>
+      <text x="252" y="51" font-family="'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif" font-size="18" fill="#D9E2FF"><tspan>C</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>Python</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>JavaScript</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>Rust</tspan></text>
+    </g>
+    <g>
+      <rect x="24" y="88" width="1152" height="66" rx="18" fill="#0D1226" fill-opacity=".80" stroke="#FFFFFF" stroke-opacity=".08"/>
+      <rect x="24" y="100" width="4" height="42" rx="2" fill="#A78BFA"/>
+      <text x="52" y="120" font-family="'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="700" fill="#A78BFA">工具与框架</text>
+      <text x="52" y="139" font-family="'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5" letter-spacing="1.6" fill="#6F7A9D">TOOLS / FRAMEWORKS</text>
+      <line x1="224" y1="102" x2="224" y2="140" stroke="#FFFFFF" stroke-opacity=".08"/>
+      <text x="252" y="127" font-family="'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif" font-size="18" fill="#D9E2FF"><tspan>Playwright</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>Node.js</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>Axum</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>SQLite</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>Docker</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>Git</tspan></text>
+    </g>
+    <g>
+      <rect x="24" y="164" width="1152" height="66" rx="18" fill="#0D1226" fill-opacity=".80" stroke="#FFFFFF" stroke-opacity=".08"/>
+      <rect x="24" y="176" width="4" height="42" rx="2" fill="#F472B6"/>
+      <text x="52" y="196" font-family="'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="700" fill="#F472B6">关注方向</text>
+      <text x="52" y="215" font-family="'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.5" letter-spacing="1.6" fill="#6F7A9D">FOCUS</text>
+      <line x1="224" y1="178" x2="224" y2="216" stroke="#FFFFFF" stroke-opacity=".08"/>
+      <text x="252" y="203" font-family="'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif" font-size="18" fill="#D9E2FF"><tspan>自动化工具</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>Web 应用</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>控制台游戏</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>视频转写</tspan><tspan fill="#5E6A8B">  ·  </tspan><tspan>机器人控制</tspan></text>
+    </g>
+    <rect x="1" y="1" width="1198" height="242" rx="25" fill="none" stroke="#FFFFFF" stroke-opacity=".10"/>
+  </g>
+</svg>

@@ -1,13 +1,8 @@
 <div align="center">
   <a href="https://github.com/ziji-yx">
-    <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/banner.svg?v=3" alt="ziji-yx — 把想法，做成能跑起来的东西" width="100%"/>
+    <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/banner.svg?v=4" alt="ziji-yx — 把想法，做成能跑起来的东西" width="100%"/>
   </a>
-
-  <br/><br/>
-
-  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/typing.svg?v=3" alt="ziji-yx's tagline" width="100%"/>
-
-  <br/><br/>
+  <br/>
 
   <p>
     <a href="https://github.com/ziji-yx">
@@ -18,142 +13,102 @@
   </p>
 
   <p>
-    <a href="#关于我">关于我</a>
+    <a href="#user-content-about">关于我</a>
     &nbsp;·&nbsp;
-    <a href="#技能与工具">技能与工具</a>
+    <a href="#user-content-skills">技能与工具</a>
     &nbsp;·&nbsp;
-    <a href="#精选项目">精选项目</a>
+    <a href="#user-content-projects">精选项目</a>
     &nbsp;·&nbsp;
-    <a href="#github-数据">GitHub 数据</a>
+    <a href="#user-content-github-stats">GitHub 数据</a>
     &nbsp;·&nbsp;
-    <a href="#贡献动态">贡献动态</a>
+    <a href="#user-content-contributions">贡献动态</a>
   </p>
 </div>
 
-<br/>
+<h1 align="center" id="about">关于我</h1>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/divider.svg?v=3" alt="" width="100%"/>
+  你好，我是 <b>ziji-yx</b> 👋 平时喜欢把日常生活中的简单需求，转化成可复用的小工具代码；也爱写一些小项目来练手。我享受把想法一点点落地的过程：拆解需求、打磨细节，再让它真正派上用场。代码不一定宏大，但希望每一件都<b>真实可用、有点意思</b>。
 </p>
 
-<br/>
-
-<h2 align="center">关于我</h2>
+<h1 align="center" id="skills">技能与工具</h1>
 
 <p align="center">
-  你好，我是 <b>ziji-yx</b> 👋
-  <br/>
-  平时喜欢把日常生活中的简单需求，转化成可复用的小工具代码；也爱写一些小项目来练手。
-  <br/>
-  我享受把想法一点点落地的过程：拆解需求、打磨细节，再让它真正派上用场。
-  <br/>
-  代码不一定宏大，但希望每一件都<b>真实可用、有点意思</b>。
+  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/skills.svg?v=4" alt="技能与工具：语言、工具与框架、关注方向" width="100%"/>
 </p>
 
-<br/>
+<h1 align="center" id="projects">精选项目</h1>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/divider.svg?v=3" alt="" width="100%"/>
-</p>
-
-<br/>
-
-<h2 align="center">技能与工具</h2>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/stack.svg?v=3" alt="Tech stack" width="100%"/>
-</p>
-
-| 方向 | 常用工具 / 关键词 |
-| :--- | :--- |
-| **语言** | C · Python · JavaScript · Rust · HTML5 / CSS3 |
-| **工具与框架** | Playwright · Node.js · Axum · SQLite · Docker · raylib · yt-dlp · Git |
-| **关注的领域** | 自动化工具 · Web 应用 · 控制台游戏 · 视频转写 · 机器人控制与强化学习 |
-
-<br/>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/divider.svg?v=3" alt="" width="100%"/>
-</p>
-
-<br/>
-
-<h2 align="center">精选项目</h2>
-
-<p align="center">
-  点击卡片可进入对应仓库，欢迎交流、Issue 或 Star ⭐
+  <sub>点击卡片可进入对应仓库，欢迎交流、Issue 或 Star ⭐</sub>
 </p>
 
 <table>
   <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/ziji-yx/love-journal">
-        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/01-love-journal.svg?v=3" alt="love-journal" width="100%"/>
+        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/01-love-journal.svg?v=4" alt="love-journal" width="100%"/>
       </a>
     </td>
     <td width="50%" valign="top">
       <a href="https://github.com/ziji-yx/unipus-course-pilot">
-        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/02-unipus-course-pilot.svg?v=3" alt="unipus-course-pilot" width="100%"/>
+        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/02-unipus-course-pilot.svg?v=4" alt="unipus-course-pilot" width="100%"/>
       </a>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/ziji-yx/UniFP">
-        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/03-UniFP.svg?v=3" alt="UniFP" width="100%"/>
+        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/03-UniFP.svg?v=4" alt="UniFP" width="100%"/>
       </a>
     </td>
     <td width="50%" valign="top">
       <a href="https://github.com/ziji-yx/video-content-extractor">
-        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/04-video-content-extractor.svg?v=3" alt="video-content-extractor" width="100%"/>
+        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/04-video-content-extractor.svg?v=4" alt="video-content-extractor" width="100%"/>
       </a>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/ziji-yx/Tetris">
-        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/05-Tetris.svg?v=3" alt="Tetris" width="100%"/>
+        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/05-Tetris.svg?v=4" alt="Tetris" width="100%"/>
       </a>
     </td>
     <td width="50%" valign="top">
       <a href="https://github.com/ziji-yx/GreedySnake">
-        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/06-GreedySnake.svg?v=3" alt="GreedySnake" width="100%"/>
+        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/06-GreedySnake.svg?v=4" alt="GreedySnake" width="100%"/>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/ziji-yx/ai-workspace-v2">
+        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/07-ai-workspace-v2.svg?v=4" alt="ai-workspace-v2" width="100%"/>
+      </a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/ziji-yx?tab=repositories">
+        <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/cards/08-more-repos.svg?v=4" alt="更多仓库" width="100%"/>
       </a>
     </td>
   </tr>
 </table>
 
-<p align="center">
-  <sub>更多仓库见 <a href="https://github.com/ziji-yx?tab=repositories">Repositories</a> →</sub>
-</p>
-
-<br/>
+<h1 align="center" id="github-stats">GitHub 数据</h1>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/divider.svg?v=3" alt="" width="100%"/>
-</p>
-
-<br/>
-
-<h2 align="center">GitHub 数据</h2>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/stats.svg?v=3" alt="GitHub stats: repositories, stars, followers and top languages" width="100%"/>
+  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/stats.svg?v=4" alt="GitHub stats: repositories, stars, followers and top languages" width="100%"/>
 </p>
 
 <p align="center">
   <sub>数据由 GitHub Actions 每天自动同步 · 语言占比按仓库代码体积计算</sub>
 </p>
 
-<br/>
+<h1 align="center" id="contributions">贡献动态</h1>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/divider.svg?v=3" alt="" width="100%"/>
+  <sub>最近 12 个月的贡献热力图 · 每个方块代表一天 · 颜色越亮代表贡献越多</sub>
 </p>
-
-<br/>
-
-<h2 align="center">贡献动态</h2>
 
 <p align="center">
   <picture>
@@ -163,16 +118,8 @@
   </picture>
 </p>
 
-<br/>
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/divider.svg?v=3" alt="" width="100%"/>
-</p>
-
-<br/>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/footer.svg?v=3" alt="保持好奇，持续创造 — thanks for visiting" width="100%"/>
+  <img src="https://raw.githubusercontent.com/ziji-yx/ziji-yx/main/assets/footer.svg?v=4" alt="保持好奇，持续创造 — thanks for visiting" width="100%"/>
 </p>
 
 <p align="center">
