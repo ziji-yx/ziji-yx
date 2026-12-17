@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Generate contribution snake SVGs with month labels and a longer snake body.
+"""Generate contribution snake SVGs with month labels and a growing snake body.
 
 Light and dark versions are written to assets/snake-{light,dark}.svg and are
 updated by .github/workflows/snake.yml using the GitHub Actions token.
+
+The snake starts with BASE_LENGTH segments. Every contribution cell is food:
+when the head reaches it the cell disappears and the snake gains one segment.
 
 Local usage:
     GITHUB_TOKEN=... python scripts/generate_snake.py --username ziji-yx
@@ -20,7 +23,7 @@ from pathlib import Path
 
 API = "https://api.github.com/graphql"
 DURATION_MS = 28000
-SNAKE_LENGTH = 12
+BASE_LENGTH = 4
 LEAD_IN = 8
 LEAD_OUT = 8
 CELL = 16
@@ -156,6 +159,18 @@ def build_svg(weeks: list[list[dict]], theme_name: str) -> str:
     # months at both ends do not add one). Keep the most recent 12 markers.
     labels = labels[-12:]
 
+    food_cells = [
+        (col, row)
+        for col in range(cols)
+        for row in range(7)
+        if level_number(grid[(col, row)].get("contributionLevel", "NONE")) > 0
+    ]
+    food_count = len(food_cells)
+    snake_length = BASE_LENGTH + food_count
+    # Let every segment leave the grid before a loop restarts, so an extra
+    # segment can never pop in or out while still visible inside the grid.
+    lead_out = max(LEAD_OUT, snake_length)
+
     order: list[tuple[int, int]] = []
     for col in range(cols):
         for row in (range(7) if col % 2 == 0 else range(6, -1, -1)):
@@ -170,10 +185,11 @@ def build_svg(weeks: list[list[dict]], theme_name: str) -> str:
         visit_step[(col, row)] = len(path_points)
         path_points.append(cell_center(col, row))
     last_x, last_y = cell_center(*order[-1])
-    for k in range(1, LEAD_OUT + 1):
+    for k in range(1, lead_out + 1):
         path_points.append((last_x + k * CELL, last_y))
 
     n_points = len(path_points)
+    food_steps = sorted(visit_step[cell] for cell in food_cells)
 
     def is_midpoint(a: tuple[int, int], b: tuple[int, int], c: tuple[int, int]) -> bool:
         return (a[0] + c[0]) / 2 == b[0] and (a[1] + c[1]) / 2 == b[1]
@@ -186,13 +202,32 @@ def build_svg(weeks: list[list[dict]], theme_name: str) -> str:
             keyframes.append((idx / (n_points - 1) * 100, point))
 
     snake_css = []
-    for i, size in enumerate(snake_sizes(SNAKE_LENGTH)):
+    snake_elements = []
+    for i, size in enumerate(snake_sizes(snake_length)):
         delay = i * DURATION_MS / (n_points - 1)
-        snake_css.append(
+        rect = (
             f'<rect class="s" x="{-size / 2:.2f}" y="{-size / 2:.2f}" '
             f'width="{size}" height="{size}" rx="{size * 0.3:.2f}" '
             f'ry="{size * 0.3:.2f}" style="animation-delay:{delay:.2f}ms"/>'
         )
+        if i < BASE_LENGTH:
+            snake_elements.append(rect)
+        else:
+            food_index = i - BASE_LENGTH
+            reveal_pct = food_steps[food_index] / (n_points - 1) * 100
+            before = max(0.0, reveal_pct - 0.05)
+            after = min(100.0, reveal_pct + 0.05)
+            hidden_selector = "0%" if before <= 0.01 else f"0%,{before:.2f}%"
+            visible_selector = "100%" if after >= 99.99 else f"{after:.2f}%,100%"
+            snake_css.append(
+                f"@keyframes grow{food_index}{{{hidden_selector}{{opacity:0}}"
+                f"{visible_selector}{{opacity:1}}}}"
+            )
+            snake_css.append(
+                f".grow{food_index}{{opacity:0;animation:grow{food_index} "
+                f"{DURATION_MS}ms linear infinite}}"
+            )
+            snake_elements.append(f'<g class="grow{food_index}">{rect}</g>')
 
     css = [
         f":root{{--cs:{theme['snake']};--c0:{theme['c0']};--c1:{theme['c1']};"
@@ -209,6 +244,7 @@ def build_svg(weeks: list[list[dict]], theme_name: str) -> str:
         f"{pct:.3f}%{{transform:translate({x}px,{y}px)}}" for pct, (x, y) in keyframes
     )
     css.append("@keyframes snakeRun{" + snake_frames + "}")
+    css.extend(snake_css)
 
     cell_elements = []
     cell_anim_id = 0
@@ -224,14 +260,15 @@ def build_svg(weeks: list[list[dict]], theme_name: str) -> str:
                 visit_pct = visit_step[(col, row)] / (n_points - 1) * 100
                 before = max(0.0, visit_pct - 0.05)
                 after = min(100.0, visit_pct + 0.05)
-                empty_selector = "0%" if before <= 0.01 else f"0%,{before:.2f}%"
-                final_selector = "100%" if after >= 99.99 else f"{after:.2f}%,100%"
+                pre_selector = "0%" if before <= 0.01 else f"0%,{before:.2f}%"
+                post_selector = "100%" if after >= 99.99 else f"{after:.2f}%,100%"
                 css.append(
-                    f"@keyframes {anim}{{{empty_selector}{{fill:var(--c0)}}"
-                    f"{final_selector}{{fill:var(--c{level})}}}}"
+                    f"@keyframes {anim}{{{pre_selector}{{fill:var(--c{level})}}"
+                    f"{post_selector}{{fill:var(--c0)}}}}"
                 )
                 css.append(
-                    f".c.{anim}{{fill:var(--c{level});animation:{anim} {DURATION_MS}ms linear infinite}}"
+                    f".c.{anim}{{fill:var(--c{level});animation:{anim} "
+                    f"{DURATION_MS}ms linear infinite}}"
                 )
                 cell_elements.append(
                     f'<rect class="c {anim}" x="{x}" y="{y}" width="{DOT}" height="{DOT}" rx="2" ry="2"/>'
@@ -272,14 +309,14 @@ def build_svg(weeks: list[list[dict]], theme_name: str) -> str:
 
     return (
         f'<svg viewBox="0 0 {view_w} {VIEW_H}" width="{view_w}" height="{VIEW_H}" '
-        'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GitHub 贡献热力图贪吃蛇动画">'
+        'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GitHub 贡献热力图贪吃蛇动画，吃到贡献格后蛇身变长">'
         "<title>GitHub 贡献贪吃蛇</title>"
-        "<desc>最近 12 个月的 GitHub 贡献热力图，上方标注月份，蛇身由 12 节组成。</desc>"
+        "<desc>最近 12 个月的 GitHub 贡献热力图，上方标注月份；蛇吃到贡献格后，身体会一节一节变长。</desc>"
         "<style>" + "".join(css) + "</style>"
         + "".join(label_elements)
         + "".join(cell_elements)
         + legend
-        + "".join(snake_css)
+        + "".join(snake_elements)
         + "</svg>"
     )
 
@@ -314,7 +351,17 @@ def main() -> int:
         temp.replace(target)
         print(f"Wrote {target} ({len(svg)} bytes)")
 
-    print(f"weeks={len(weeks)}, cells={sum(len(w) for w in weeks)}, snake={SNAKE_LENGTH} segments, duration={DURATION_MS}ms")
+    food_count = sum(
+        1
+        for week in weeks
+        for day in week
+        if level_number(day.get("contributionLevel", "NONE")) > 0
+    )
+    print(
+        f"weeks={len(weeks)}, cells={sum(len(w) for w in weeks)}, food={food_count}, "
+        f"snake={BASE_LENGTH}+{food_count}={BASE_LENGTH + food_count} segments, "
+        f"duration={DURATION_MS}ms"
+    )
     return 0
 
 
